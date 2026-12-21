@@ -417,3 +417,34 @@ def test_money_from_currency_ticker_string() -> None:
         assert isinstance(m.currency, str)
         assert str(m) == f"1.00 {ticker}"
         assert m.sub_units == 100
+
+
+def test_nano_currency_from_ticker_string() -> None:
+    assert Currency("XNO").decimal_digits == 30
+    assert Currency.XNO.decimal_digits == 30
+    assert BaseCurrency("XNO").decimal_digits == 30
+    assert Currency("NANO").decimal_digits == 2
+
+    m = Money(1, "XNO")
+    assert m.currency is Currency.XNO
+    assert str(m) == "1.000000000000000000000000000000 XNO"
+
+    # 1 XNO is 10^30 raw, the smallest unit of Nano
+    raw = 10**30
+    assert Money(raw, "XNO", from_sub_units=True) == Money(1, Currency.XNO)
+    assert Money(raw, "XNO", from_sub_units=True).sub_units == raw
+    assert str(Money(raw, "XNO", from_sub_units=True)) == "1.000000000000000000000000000000 XNO"
+
+    assert Money("0.000000000000000000000000000001", "XNO").sub_units == 1
+    assert str(Money("0.000000000000000000000000000001", "XNO")) == "0.000000000000000000000000000001 XNO"
+    assert Money(100, "XNO", from_sub_units=True) == Money("0.0000000000000000000000000001", Currency.XNO)
+    assert (
+        str(Money("0.000000000000001", "XNO").to_sub_units())
+        == "1000000000000000.000000000000000000000000000000 XNO"
+    )
+
+    # NANO is an alias with another ticker (like XBT for Bitcoin) and stays a string when given as a ticker
+    assert Money(1, Currency.NANO).currency is Currency.NANO
+    m_nano = Money(1, "NANO")
+    assert isinstance(m_nano.currency, str)
+    assert str(m_nano) == "1.00 NANO"

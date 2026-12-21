@@ -325,6 +325,9 @@ print(Money(4711, IQD))  # 4711.000 IQD
 print(Money(4711, USDCoin))  # 4711.00 USDC
 print(Money(4711, Bitcoin))  # 4711.00 BTC
 
+# Nano uses the ticker "XNO" and has 30 decimal digits (1 XNO = 10^30 raw)
+print(Money(1, Currency.XNO))  # 1.000000000000000000000000000000 XNO
+
 # You can also use the shorthand stockholm.Currency object which
 # holds all ISO 4217 three character codes as objects.
 print(Money(1338, Currency.JPY))  # 1338 JPY

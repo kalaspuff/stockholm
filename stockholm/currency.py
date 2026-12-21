@@ -1630,6 +1630,15 @@ class DogeCoin(BaseCurrency):
 DOGE = DogeCoin
 
 
+class Nano(BaseCurrency):
+    ticker = "XNO"
+    decimal_digits = 30
+
+
+XNO = Nano
+NANO = Nano
+
+
 def get_currency(ticker: str) -> BaseCurrency:
     return cast(BaseCurrency, getattr(sys.modules[__name__], ticker, BaseCurrency(ticker)))
 
@@ -1822,6 +1831,7 @@ class Currency(BaseCurrency):
     MZM = MZM
     MZN = MZN
     NAD = NAD
+    NANO = NANO
     NGN = NGN
     NIC = NIC
     NIO = NIO
@@ -1930,6 +1940,7 @@ class Currency(BaseCurrency):
     XFU = XFU
     XLM = XLM
     XMR = XMR
+    XNO = XNO
     XOF = XOF
     XPD = XPD
     XPF = XPF
