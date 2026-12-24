@@ -439,8 +439,7 @@ def test_nano_currency_from_ticker_string() -> None:
     assert str(Money("0.000000000000000000000000000001", "XNO")) == "0.000000000000000000000000000001 XNO"
     assert Money(100, "XNO", from_sub_units=True) == Money("0.0000000000000000000000000001", Currency.XNO)
     assert (
-        str(Money("0.000000000000001", "XNO").to_sub_units())
-        == "1000000000000000.000000000000000000000000000000 XNO"
+        str(Money("0.000000000000001", "XNO").to_sub_units()) == "1000000000000000.000000000000000000000000000000 XNO"
     )
 
     # NANO is an alias with another ticker (like XBT for Bitcoin) and stays a string when given as a ticker
