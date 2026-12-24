@@ -2,6 +2,7 @@
 
 ## [0.6.0] - 2026-11-10
 
+* Added Nano (`XNO`) to the predefined currencies with 30 decimal digits (1 XNO = 10^30 raw), so a currency given as the ticker string `"XNO"` uses Nano's options: `Currency("XNO").decimal_digits` is `30`, `Money(1, "XNO").currency` is `Currency.XNO`, and `Money(1000000000000000000000000000000, "XNO", from_sub_units=True)` is `1 XNO`. `NANO` is an alias for the same currency, while `Currency("NANO")` keeps the string behavior for aliases whose ticker differs from the currency's own ticker (like `"XBT"`). String output and sub-unit conversion use enough `Decimal` precision to keep all 30 decimals.
 * Fixed currencies given as ticker strings always using two decimal digits: they now use the options of the predefined currency with that ticker. For example `Money(100, "JPY", from_sub_units=True)` is now `100 JPY` (previously `1.00 JPY`), `Money("1673861354.00", "RWF").sub_units` is no longer 100 times too large, and `Currency("RWF").decimal_digits` is now `0`.
 * As a result, `Money.currency` is now the predefined currency object (for example `Currency.JPY`) instead of a `str` when the currency is given as a known ticker string, and string output follows that currency's decimal digits: `Money(100, "JPY")` is now `100 JPY` (previously `100.00 JPY`).
 * Python 3.13, 3.14 and 3.15 added to test matrix and trove classifiers.

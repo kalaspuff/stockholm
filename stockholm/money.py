@@ -368,7 +368,12 @@ class MoneyModel(Generic[MoneyType]):
         if from_sub_units:
             if output_currency and isinstance(output_currency, BaseCurrencyType):
                 if output_currency.decimal_digits != 0:
-                    output_amount = output_amount / Decimal(pow(10, output_currency.decimal_digits))
+                    with decimal.localcontext() as context:
+                        context.prec = max(
+                            context.prec,
+                            len(output_amount.as_tuple().digits) + output_currency.decimal_digits + 2,
+                        )
+                        output_amount = output_amount / Decimal(pow(10, output_currency.decimal_digits))
             else:
                 output_amount = output_amount / 100
 
@@ -438,7 +443,12 @@ class MoneyModel(Generic[MoneyType]):
             if self._currency.decimal_digits == 0:
                 output = self._amount
             else:
-                output = self._amount * Decimal(pow(10, self._currency.decimal_digits))
+                with decimal.localcontext() as context:
+                    context.prec = max(
+                        context.prec,
+                        len(self._amount.as_tuple().digits) + self._currency.decimal_digits + 2,
+                    )
+                    output = self._amount * Decimal(pow(10, self._currency.decimal_digits))
         else:
             output = self._amount * 100
 
@@ -556,7 +566,13 @@ class MoneyModel(Generic[MoneyType]):
         if self._currency and isinstance(self._currency, BaseCurrencyType):
             if self._currency.decimal_digits == 0:
                 return cast(MoneyType, self)
-            return self * Decimal(pow(10, self._currency.decimal_digits))
+            with decimal.localcontext() as context:
+                context.prec = max(
+                    context.prec,
+                    len(self._amount.as_tuple().digits) + self._currency.decimal_digits + 2,
+                )
+                amount = self._amount * Decimal(pow(10, self._currency.decimal_digits))
+            return cast(MoneyType, self.__class__(amount, currency=self._currency))
         return self * 100
 
     def __setattr__(self, *args: Any) -> None:
@@ -584,16 +600,18 @@ class MoneyModel(Generic[MoneyType]):
         if min_decimals > max_decimals:
             raise ValueError("Invalid values for min_decimals and max_decimals")
 
-        amount = self._amount.quantize(Decimal(f"1e-{min_decimals}"), ROUND_HALF_UP)
-        if amount == 0:
-            amount = Decimal(0).quantize(Decimal(f"1e-{min_decimals}"))
-        if max_decimals > min_decimals and amount != self._amount.quantize(
-            Decimal(f"1e-{max_decimals}"), ROUND_HALF_UP
-        ):
-            amount = self._amount.quantize(Decimal(f"1e-{max_decimals}"), ROUND_HALF_UP)
-            value = f"{amount:f}".rstrip("0")
-        else:
-            value = f"{amount:f}"
+        with decimal.localcontext() as context:
+            context.prec = max(context.prec, max(0, self._amount.adjusted() + 1) + max_decimals + 2)
+            amount = self._amount.quantize(Decimal(f"1e-{min_decimals}"), ROUND_HALF_UP)
+            if amount == 0:
+                amount = Decimal(0).quantize(Decimal(f"1e-{min_decimals}"))
+            if max_decimals > min_decimals and amount != self._amount.quantize(
+                Decimal(f"1e-{max_decimals}"), ROUND_HALF_UP
+            ):
+                amount = self._amount.quantize(Decimal(f"1e-{max_decimals}"), ROUND_HALF_UP)
+                value = f"{amount:f}".rstrip("0")
+            else:
+                value = f"{amount:f}"
         return value
 
     def __repr__(self) -> str:
@@ -809,7 +827,12 @@ class MoneyModel(Generic[MoneyType]):
         if converted_other._currency is not None and self._currency is not None:
             raise InvalidOperandError("Unable to multiply two monetary amounts with each other")
 
-        amount = self._amount * converted_other._amount
+        with decimal.localcontext() as context:
+            context.prec = max(
+                context.prec,
+                len(self._amount.as_tuple().digits) + len(converted_other._amount.as_tuple().digits) + 2,
+            )
+            amount = self._amount * converted_other._amount
         currency = self._preferred_currency(converted_other)
         return cls(amount, currency=currency)
 
